@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from datetime import timedelta
+from datetime import date, timedelta
 
 import aiohttp
 from homeassistant.core import HomeAssistant, callback
@@ -42,6 +42,19 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 API_TIMEOUT = aiohttp.ClientTimeout(total=30)
+
+
+def _format_activity_start_date(value: date) -> str:
+    """Return the locale-independent English date shape used by Feelloo activity."""
+    weekdays = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    months = (
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    )
+    return (
+        f"{weekdays[value.weekday()]} {months[value.month - 1]}"
+        f" {value.day:02d} {value.year:04d}"
+    )
 
 
 class FeellooAuthManager:
@@ -582,7 +595,7 @@ class FeellooActivityCoordinator(FeellooSecondaryCoordinator):
             _LOGGER.warning("Missing main coordinator reference in activity update, skipping")
             return {"activities": {}}
         cats = main_coordinator.cats
-        today = dt_util.now().strftime("%Y-%m-%d")
+        today = _format_activity_start_date(dt_util.now())
         activities = {}
 
         for cat in cats:
@@ -627,7 +640,7 @@ class FeellooActivityWeekCoordinator(FeellooSecondaryCoordinator):
         now = dt_util.now()
         # Get Monday of current week
         monday = now - timedelta(days=now.weekday())
-        start_date = monday.strftime("%Y-%m-%d")
+        start_date = _format_activity_start_date(monday)
         activities = {}
 
         for cat in cats:
@@ -672,7 +685,7 @@ class FeellooActivityMonthCoordinator(FeellooSecondaryCoordinator):
         now = dt_util.now()
         # First day of current month
         first_day = now.replace(day=1)
-        start_date = first_day.strftime("%Y-%m-%d")
+        start_date = _format_activity_start_date(first_day)
         activities = {}
 
         for cat in cats:
