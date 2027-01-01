@@ -9,5 +9,6 @@
   "dependencies": [],
   "codeowners": ["@ccxdomo"],
   "iot_class": "cloud_polling",
-  "integration_type": "hub"
+  "integration_type": "hub",
+  "connectivity": ["cloud"]
 }
