@@ -1,15 +1,21 @@
 {
   "domain": "feelloo",
   "name": "Feelloo",
-  "version": "1.9.5",
+  "categories": [
+    "pets"
+  ],
+  "codeowners": [
+    "@ccxdomo"
+  ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
+  "dependencies": [],
   "documentation": "https://github.com/ccxdomo/ha-feelloo",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/ccxdomo/ha-feelloo/issues",
   "requirements": [],
-  "dependencies": [],
-  "codeowners": ["@ccxdomo"],
-  "iot_class": "cloud_polling",
-  "integration_type": "hub",
-  "connectivity": ["cloud"],
-  "categories": ["pets"]
+  "version": "1.9.6"
 }
