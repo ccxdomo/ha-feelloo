@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 import aiohttp
@@ -109,6 +110,43 @@ class FeellooConfigFlow(ConfigFlow, domain=DOMAIN):
             step_id="user",
             data_schema=AUTH_SCHEMA,
             errors=errors,
+        )
+
+    async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> FlowResult:
+        """Handle a reauthentication flow started after ConfigEntryAuthFailed."""
+        return await self.async_step_reauth_confirm()
+
+    async def async_step_reauth_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> FlowResult:
+        """Ask for a new password for the configured account and validate it."""
+        errors: dict[str, str] = {}
+
+        reauth_entry = self._get_reauth_entry()
+        email = reauth_entry.data[CONF_EMAIL]
+
+        if user_input is not None:
+            password = user_input[CONF_PASSWORD]
+            valid, error_key = await _async_test_credentials(self.hass, email, password)
+            if valid:
+                # Credentials validated. Capture whether the password actually
+                # changes: async_update_entry skips listener notification when
+                # nothing changed, so the update listener only reloads on a
+                # real change. async_update_and_abort is a synchronous @callback.
+                password_changed = reauth_entry.data[CONF_PASSWORD] != password
+                result = self.async_update_and_abort(
+                    reauth_entry, data_updates={CONF_PASSWORD: password}
+                )
+                if not reauth_entry.update_listeners or not password_changed:
+                    self.hass.config_entries.async_schedule_reload(reauth_entry.entry_id)
+                return result
+            errors["base"] = error_key or "invalid_auth"
+
+        return self.async_show_form(
+            step_id="reauth_confirm",
+            data_schema=vol.Schema({vol.Required(CONF_PASSWORD): str}),
+            errors=errors,
+            description_placeholders={CONF_EMAIL: email},
         )
 
     @staticmethod

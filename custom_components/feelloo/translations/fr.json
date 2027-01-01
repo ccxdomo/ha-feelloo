@@ -8,10 +8,18 @@
           "email": "Email",
           "password": "Mot de passe"
         }
+      },
+      "reauth_confirm": {
+        "title": "Réauthentifier Feelloo",
+        "description": "Saisissez le nouveau mot de passe pour {email} afin de reconnecter Feelloo.",
+        "data": {
+          "password": "Nouveau mot de passe"
+        }
       }
     },
     "error": {
-      "invalid_auth": "Email ou mot de passe invalide."
+      "invalid_auth": "Email ou mot de passe invalide.",
+      "cannot_connect": "Impossible de se connecter à Feelloo. Vérifiez votre connexion Internet et réessayez."
     },
     "abort": {
       "already_configured": "Ce compte est déjà configuré."
